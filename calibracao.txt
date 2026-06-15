@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calibração de Performance · 1º Semestre 2026 · Distrito</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#d0095f;--brand-dim:rgba(208,9,95,.09);--brand-dim2:rgba(208,9,95,.18);
+  --bg:#0d0d0d;--bg2:#161616;--bg3:#1e1e1e;--bg4:#242424;
+  --fg1:#f2f2f2;--fg2:#999;--fg3:#555;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);--border-brand:rgba(208,9,95,.3);
+  --font:'Red Hat Display',system-ui,sans-serif;
+  --r:12px;--r-lg:20px;--r-pill:100px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+*{cursor:none!important}
+html,body{font-family:var(--font);background:var(--bg);color:var(--fg1);overflow:hidden;height:100vh;width:100vw}
+#cur{position:fixed;left:-300px;top:-300px;width:8px;height:8px;background:var(--brand);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .12s,height .12s}
+#cur-ring{position:fixed;left:-300px;top:-300px;width:30px;height:30px;border:1px solid rgba(208,9,95,.45);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:0;transition:width .2s,height .2s,opacity .3s}
+body.m-on #cur-ring{opacity:1}
+body.hov #cur{width:14px;height:14px}
+body.hov #cur-ring{width:40px;height:40px;opacity:.3}
+#cv{position:fixed;inset:0;z-index:0;pointer-events:none}
+#prog{position:fixed;top:0;left:0;height:2px;background:var(--brand);z-index:600;width:0;transition:width .5s cubic-bezier(.16,1,.3,1)}
+#snav{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:500;display:flex;flex-direction:column;gap:8px}
+.nd{width:5px;height:5px;border-radius:50%;border:1px solid var(--fg3);background:transparent;transition:all .22s}
+.nd.on{background:var(--brand);border-color:var(--brand);transform:scale(1.7)}
+.nd:hover{border-color:var(--brand)}
+#nav-up{position:fixed;right:36px;top:calc(50% - 124px);z-index:500}
+#nav-dn{position:fixed;right:36px;top:calc(50% + 88px);z-index:500}
+.arr{width:36px;height:36px;border-radius:50%;border:1px solid var(--border2);background:rgba(255,255,255,.03);color:var(--fg2);display:flex;align-items:center;justify-content:center;transition:all .2s;backdrop-filter:blur(8px)}
+.arr:hover{background:var(--brand);border-color:var(--brand);color:#fff}
+.arr:disabled{opacity:.15;pointer-events:none}
+.arr svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none}
+#sct{position:fixed;right:16px;bottom:24px;font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--fg3);z-index:500}
+#slides{position:fixed;inset:0;z-index:10}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s cubic-bezier(.16,1,.3,1);transform:translateY(20px);padding:52px 80px 68px;overflow:hidden}
+.slide.active{opacity:1;pointer-events:all;transform:none}
+.slide.out{opacity:0;transform:translateY(-20px);transition:opacity .25s ease,transform .25s ease}
+.inner{width:100%;max-width:1040px;margin:0 auto}
+.sh{margin-bottom:32px}
+.sh-ow{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.sh-line{width:28px;height:1.5px;background:var(--brand);flex-shrink:0}
+.sh-lbl{font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--brand)}
+.sh h2{font-size:clamp(36px,4.4vw,60px);font-weight:700;line-height:1.0;letter-spacing:-.028em;color:var(--fg1)}
+.sh h2 em{font-style:normal;color:var(--brand)}
+.sh-sub{font-size:13.5px;color:var(--fg3);margin-top:9px;max-width:520px;line-height:1.65}
+h1.hero{font-size:clamp(52px,6.2vw,92px);font-weight:700;line-height:.96;letter-spacing:-.03em;color:var(--fg1)}
+h1.hero em{font-style:normal;color:var(--brand)}
+.vline{width:1px;background:linear-gradient(var(--brand),transparent);margin:16px 0}
+.badge{display:inline-flex;align-items:center;gap:9px;background:var(--brand-dim);border:1px solid var(--border-brand);padding:6px 14px;border-radius:var(--r-pill);font-size:10.5px;font-weight:700;color:var(--brand);letter-spacing:.1em;text-transform:uppercase}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--brand);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(1.6)}}
+@keyframes shine{0%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(320%) skewX(-20deg)}}
+.date-shine::after{content:'';position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-20deg);animation:shine 2.2s ease-in-out infinite;}
+.tag{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);background:var(--brand-dim);border:1px solid var(--border-brand);padding:3px 11px;border-radius:var(--r-pill);white-space:nowrap;transition:all .4s ease}
+.tag.glow{background:var(--brand);color:#fff;box-shadow:0 0 12px rgba(208,9,95,.6),0 0 24px rgba(208,9,95,.3)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px 24px;position:relative;overflow:hidden;transition:border-color .22s,transform .22s,box-shadow .22s}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1.5px;background:var(--brand);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.card:hover{border-color:var(--border-brand);transform:translateY(-2px);box-shadow:0 10px 36px rgba(0,0,0,.4)}
+.card:hover::before{transform:scaleX(1)}
+.ic{width:36px;height:36px;border-radius:9px;background:var(--brand-dim);border:1px solid var(--border-brand);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ic svg{width:16px;height:16px;stroke:var(--brand);stroke-width:1.6;fill:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.r{opacity:0;transform:translateY(13px);transition:opacity .46s cubic-bezier(.16,1,.3,1),transform .46s cubic-bezier(.16,1,.3,1)}
+.r.in{opacity:1;transform:none}
+.d1{transition-delay:.07s}.d2{transition-delay:.14s}.d3{transition-delay:.21s}
+.d4{transition-delay:.28s}.d5{transition-delay:.35s}.d6{transition-delay:.42s}
+.dring{position:absolute;border-radius:50%;border:1px solid rgba(208,9,95,.07);pointer-events:none;z-index:0}
+.rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.rec-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:22px 20px 18px;transition:border-color .22s,transform .2s,background .22s;position:relative;overflow:hidden;min-height:148px;display:flex;flex-direction:column;justify-content:space-between}
+.rec-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.rec-card:hover{transform:translateY(-3px);background:var(--bg3)}
+.rec-card:hover::after{transform:scaleX(1)}
+.rec-card.c1::after{background:#ef4444}.rec-card.c1:hover{border-color:rgba(239,68,68,.35)}
+.rec-card.c2::after{background:#f97316}.rec-card.c2:hover{border-color:rgba(249,115,22,.35)}
+.rec-card.c3::after{background:var(--fg3)}.rec-card.c3:hover{border-color:var(--border2)}
+.rec-card.c4::after{background:#3b82f6}.rec-card.c4:hover{border-color:rgba(59,130,246,.35)}
+.rec-card.c5::after{background:var(--brand)}.rec-card.c5:hover{border-color:var(--border-brand)}
+.rec-card.c6::after{background:#22c55e}.rec-card.c6:hover{border-color:rgba(34,197,94,.35)}
+.rec-num{font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--fg3);margin-bottom:7px;text-transform:uppercase}
+.rec-name{font-size:18px;font-weight:700;margin-bottom:5px;line-height:1.1}
+.rec-card.c1 .rec-name{color:#ef4444}
+.rec-card.c2 .rec-name{color:#f97316}
+.rec-card.c3 .rec-name{color:var(--fg2)}
+.rec-card.c4 .rec-name{color:#3b82f6}
+.rec-card.c5 .rec-name{color:var(--brand)}
+.rec-card.c6 .rec-name{color:#22c55e}
+.rec-desc{font-size:12px;color:var(--fg3);line-height:1.6}
+.tl-wrap{display:flex;flex-direction:column}
+.tl-row{display:flex;align-items:stretch;gap:0;cursor:default}
+.tl-left{min-width:40px;display:flex;flex-direction:column;align-items:center;padding-top:16px}
+.tl-circle{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--fg3);background:transparent;flex-shrink:0;transition:all .4s}
+.tl-circle.lit{border-color:var(--brand);background:var(--brand);box-shadow:0 0 10px rgba(208,9,95,.6),0 0 20px rgba(208,9,95,.3)}
+.tl-vbar{width:1px;flex:1;background:var(--border);min-height:16px;margin-top:4px}
+.tl-row:last-child .tl-vbar{display:none}
+.tl-content{flex:1;padding:12px 14px 16px 0}
+.tl-date{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--fg3);margin-bottom:4px;text-transform:uppercase;transition:color .4s}
+.tl-date.lit{color:var(--brand)}
+.tl-label{font-size:13px;color:var(--fg2);line-height:1.5;transition:color .4s}
+.tl-label.lit{color:var(--fg1);font-weight:600}
+.idx-item{display:flex;align-items:center;gap:13px;padding:10px 13px;border-radius:var(--r);border:1px solid transparent;transition:all .18s}
+.idx-item:hover{background:var(--brand-dim);border-color:var(--border-brand)}
+.idx-num{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--brand);min-width:22px}
+.idx-label{font-size:13.5px;color:var(--fg2)}
+.idx-item:hover .idx-label{color:var(--fg1)}
+.hl{display:flex;gap:11px;align-items:flex-start;padding:8px 11px;border-radius:8px;border:1px solid transparent;transition:background .2s,border-color .2s}
+.hl:hover{background:var(--brand-dim);border-color:var(--border-brand)}
+.hl-dot{width:4px;height:4px;border-radius:50%;background:var(--brand);margin-top:7px;flex-shrink:0}
+.hl-t{font-size:13px;color:var(--fg2);line-height:1.6}
+.chk{display:flex;gap:11px;align-items:flex-start;padding:9px 12px;border-radius:8px;border:1px solid transparent;transition:background .2s,border-color .2s}
+.chk:hover{background:var(--brand-dim);border-color:var(--border-brand)}
+.chk-icon{width:18px;height:18px;border-radius:5px;background:var(--brand-dim);border:1px solid var(--border-brand);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.chk-icon svg{width:9px;height:9px;stroke:var(--brand);stroke-width:2.5;fill:none}
+.chk-t{font-size:13px;color:var(--fg2);line-height:1.6}
+.chk-pending{background:var(--bg3)!important;border-color:var(--border2)!important;}
+.ag-row{display:flex;align-items:baseline;gap:14px;padding:9px 18px;border-bottom:1px solid var(--border);transition:background .2s;}
+.ag-row:hover{background:var(--brand-dim);}
+.ag-row.lit{background:rgba(208,9,95,.08);}
+.ag-time{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--fg3);min-width:38px;transition:color .4s;font-variant-numeric:tabular-nums;}
+.ag-row.lit .ag-time{color:var(--brand);}
+.ag-label{font-size:13px;color:var(--fg2);line-height:1.45;transition:color .4s;}
+.ag-row.lit .ag-label{color:var(--fg1);font-weight:600;}
+.chk-pending .chk-svg{display:none;}
+.chk-done{background:var(--brand-dim)!important;border-color:var(--border-brand)!important;}
+.chk-done .chk-svg{display:block!important;stroke:var(--brand)!important;}
+.chk-seq{opacity:0;transform:translateX(-10px);transition:opacity .4s,transform .4s;}
+.chk-seq.shown{opacity:1;transform:none;}
+.chk-svg{width:9px;height:9px;stroke-width:2.5;fill:none;}
+#tl-wrap .tl-content,.tl-wrap .tl-content{padding:8px 14px 10px 0;}
+#tl-wrap .tl-label,.tl-wrap .tl-label{font-size:12.5px;}
+#tl-wrap .tl-date,.tl-wrap .tl-date{font-size:10px;}
+#kbh{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);z-index:500;display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .5s;pointer-events:none}
+#kbh.vis{opacity:1}
+.kb{border:1px solid var(--border2);border-radius:4px;padding:2px 6px;font-size:9.5px;color:var(--fg3);background:var(--bg2)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="cur"></div>
+<div id="cur-ring"></div>
+<div id="prog"></div>
+<nav id="snav"></nav>
+<button class="arr" id="nav-up" disabled><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>
+<button class="arr" id="nav-dn"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+<div id="sct"></div>
+<div id="kbh"><span class="kb">↑↓</span> ou <span class="kb">←→</span></div>
+
+<div id="slides">
+
+<!-- 0 CAPA -->
+<div class="slide active" data-index="0">
+  <div class="dring" style="width:600px;height:600px;right:-160px;top:50%;transform:translateY(-50%)"></div>
+  <div class="dring" style="width:360px;height:360px;right:-30px;top:50%;transform:translateY(-50%)"></div>
+  <div class="inner">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;" class="r d1">
+      <div class="badge"><div class="pulse"></div>1º Semestre de 2026</div>
+      <div class="badge date-shine" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:var(--fg1);overflow:hidden;position:relative;">
+        <svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:var(--fg2);stroke-width:2;fill:none;flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        29 e 30 de junho
+      </div>
+    </div>
+    <div class="vline r d2" style="height:44px;"></div>
+    <h1 class="hero r d3">Pré-Avaliação de<br><em>Desempenho</em></h1>
+    <div class="vline r d4" style="height:28px;"></div>
+    <p class="r d5" style="font-size:14px;color:var(--fg3);line-height:1.5;margin-top:8px;">Calibração de Performance e Desenvolvimento com as lideranças do Distrito.</p>
+    <div id="cover-tags" class="r d6" style="margin-top:26px;display:flex;gap:7px;flex-wrap:wrap;">
+      <span class="tag">Consistência</span>
+      <span class="tag">Equidade</span>
+      <span class="tag">Desenvolvimento</span>
+      <span class="tag">Reconhecimento</span>
+    </div>
+  </div>
+</div>
+
+<!-- 1 ÍNDICE -->
+<div class="slide" data-index="1">
+  <div class="inner">
+    <div class="sh r">
+      <div class="sh-ow"><div class="sh-line"></div><div class="sh-lbl">Navegação</div></div>
+      <h2>O que veremos<br><em>nesta sessão</em></h2>
+    </div>
+    <div class="r d2" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;max-width:760px;">
+      <div class="idx-item" onclick="goTo(2)"><div class="idx-num">01</div><div class="idx-label">Objetivo da Calibração</div></div>
+      <div class="idx-item" onclick="goTo(5)"><div class="idx-num">04</div><div class="idx-label">Possíveis Recomendações</div></div>
+      <div class="idx-item" onclick="goTo(3)"><div class="idx-num">02</div><div class="idx-label">Como Avaliamos Performance</div></div>
+      <div class="idx-item" onclick="goTo(6)"><div class="idx-num">05</div><div class="idx-label">Nova Plataforma de Gestão</div></div>
+      <div class="idx-item" onclick="goTo(4)"><div class="idx-num">03</div><div class="idx-label">O Papel das Lideranças</div></div>
+      <div class="idx-item" onclick="goTo(7)"><div class="idx-num">06</div><div class="idx-label">Preparação das Lideranças</div></div>
+      <div class="idx-item" onclick="goTo(8)"><div class="idx-num">07</div><div class="idx-label">Agenda das Calibrações</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2 OBJETIVO -->
+<div class="slide" data-index="2">
+  <div class="inner">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;">
+      <div>
+        <div class="sh r">
+          <div class="sh-ow"><div class="sh-line"></div><div class="sh-lbl">Objetivo</div></div>
+          <h2>Objetivo da<br><em>Calibração</em></h2>
+        </div>
+        <p class="r d2" style="font-size:14px;color:var(--fg2);line-height:1.75;max-width:440px;">A calibração tem como objetivo promover <strong style="color:var(--fg1);">consistência, equidade e alinhamento</strong> entre as lideranças, assegurando que as decisões relacionadas ao desenvolvimento, reconhecimento e movimentação de pessoas sejam tomadas a partir de critérios comuns em toda a empresa.</p>
+        <p class="r d3" style="font-size:14px;color:var(--fg2);line-height:1.75;max-width:440px;margin-top:12px;">Mais do que analisar entregas isoladas, buscamos compreender a contribuição de cada Distriter ao longo do semestre, considerando resultados, comportamentos, potencial de crescimento e impacto gerado para o negócio.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0;" class="r d3">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);margin-bottom:14px;">O que a calibração proporciona</div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;">
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);transition:background .2s;" onmouseenter="this.style.background='var(--brand-dim)'" onmouseleave="this.style.background=''">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--brand-dim);border:1px solid var(--border-brand);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--brand);stroke-width:1.8;fill:none"><path d="M9 11l3 3L22 4"/></svg></div>
+            <div><div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:2px;">Critérios comuns</div><div style="font-size:11.5px;color:var(--fg3);">Para avaliar performance em toda a organização</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);transition:background .2s;" onmouseenter="this.style.background='var(--brand-dim)'" onmouseleave="this.style.background=''">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--brand-dim);border:1px solid var(--border-brand);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--brand);stroke-width:1.8;fill:none"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+            <div><div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:2px;">Redução de vieses</div><div style="font-size:11.5px;color:var(--fg3);">Decisões mais fundamentadas e equitativas</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border);transition:background .2s;" onmouseenter="this.style.background='var(--brand-dim)'" onmouseleave="this.style.background=''">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--brand-dim);border:1px solid var(--border-brand);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--brand);stroke-width:1.8;fill:none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div><div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:2px;">Visão ampliada</div><div style="font-size:11.5px;color:var(--fg3);">Além da perspectiva de um único líder</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;transition:background .2s;" onmouseenter="this.style.background='var(--brand-dim)'" onmouseleave="this.style.background=''">
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--brand-dim);border:1px solid var(--border-brand);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:var(--brand);stroke-width:1.8;fill:none"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+            <div><div style="font-size:13px;font-weight:700;color:var(--fg1);margin-bottom:2px;">Qualidade nas decisões</div><div style="font-size:11.5px;color:var(--fg3);">Sobre desenvolvimento, reconhecimento e carreira</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 COMO AVALIAMOS -->
+<div class="slide" data-index="4">
+  <div class="inner">
+    <div class="sh r" style="text-align:center;">
+      <div class="sh-ow" style="justify-content:center;"><div class="sh-line"></div><div class="sh-lbl">Avaliação</div><div class="sh-line"></div></div>
+      <h2>Como avaliamos<br><em>performance</em></h2>
+      <p class="sh-sub" style="margin:9px auto 0;text-align:center;">Duas dimensões complementares para uma visão completa e equilibrada.</p>
+    </div>
+    <div class="g2 r d2" style="gap:16px;max-width:860px;margin:0 auto;">
+      <!-- Matriz de Competências -->
+      <div class="card" style="padding:32px 28px;background:linear-gradient(135deg,rgba(59,130,246,.06) 0%,var(--bg2) 60%);border-color:rgba(59,130,246,.2);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;">
+          <div style="width:52px;height:52px;border-radius:14px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);display:flex;align-items:center;justify-content:center;">
+            <svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#3b82f6;stroke-width:1.6;fill:none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </div>
+          <span style="font-size:36px;font-weight:700;color:rgba(59,130,246,.15);line-height:1;letter-spacing:-.04em;">01</span>
+        </div>
+        <div style="font-size:20px;font-weight:700;color:var(--fg1);margin-bottom:16px;line-height:1.1;">Matriz de<br>Competências</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="hl"><div class="hl-dot" style="background:#3b82f6;"></div><div class="hl-t">Qualidade das entregas e capacidade de execução</div></div>
+          <div class="hl"><div class="hl-dot" style="background:#3b82f6;"></div><div class="hl-t">Alcance dos objetivos esperados para a função</div></div>
+          <div class="hl"><div class="hl-dot" style="background:#3b82f6;"></div><div class="hl-t">Evolução apresentada ao longo do semestre</div></div>
+          <div class="hl"><div class="hl-dot" style="background:#3b82f6;"></div><div class="hl-t">Contribuição para os resultados do time e da empresa</div></div>
+        </div>
+      </div>
+      <!-- Princípios de Atuação -->
+      <div class="card" style="padding:32px 28px;background:linear-gradient(135deg,rgba(208,9,95,.06) 0%,var(--bg2) 60%);border-color:var(--border-brand);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;">
+          <div style="width:52px;height:52px;border-radius:14px;background:var(--brand-dim);border:1px solid var(--border-brand);display:flex;align-items:center;justify-content:center;">
+            <svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:var(--brand);stroke-width:1.6;fill:none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </div>
+          <span style="font-size:36px;font-weight:700;color:rgba(208,9,95,.18);line-height:1;letter-spacing:-.04em;">02</span>
+        </div>
+        <div style="font-size:20px;font-weight:700;color:var(--fg1);margin-bottom:16px;line-height:1.1;">Princípios de<br>Atuação</div>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <div class="hl"><div class="hl-dot"></div><div class="hl-t">Aderência aos valores do Distrito</div></div>
+          <div class="hl"><div class="hl-dot"></div><div class="hl-t">Colaboração com outras áreas da organização</div></div>
+          <div class="hl"><div class="hl-dot"></div><div class="hl-t">Alinhamento com processos e políticas internas</div></div>
+          <div class="hl"><div class="hl-dot"></div><div class="hl-t">Capacidade de gerar impacto positivo no ambiente</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="r d3" style="margin-top:13px;padding:13px 18px;background:var(--brand-dim);border:1px solid var(--border-brand);border-radius:var(--r-lg);display:flex;align-items:center;gap:13px;max-width:860px;margin-left:auto;margin-right:auto;">
+      <div class="ic" style="flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+      <div style="font-size:12.5px;color:rgba(242,242,242,.8);line-height:1.6;">A combinação dessas duas perspectivas nos permite construir uma visão mais <strong style="color:var(--brand);">completa e equilibrada</strong> sobre a performance de cada pessoa colaboradora.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 PAPEL DAS LIDERANÇAS -->
+<div class="slide" data-index="5">
+  <div class="inner" style="max-width:980px;">
+    <div class="sh r">
+      <div class="sh-ow"><div class="sh-line"></div><div class="sh-lbl">Lideranças</div></div>
+      <h2>O papel das<br><em>lideranças</em></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;" class="r d2">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3);margin-bottom:4px;">Para cada pessoa liderada apresentar:</div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Principais resultados e contribuições ao longo do semestre</div></div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Comportamentos observados e aderência à cultura do Distrito</div></div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Justificativa que sustenta a indicação proposta</div></div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Evidências concretas que apoiem a análise realizada</div></div>
+        <div class="chk"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Indicação de até 3 pares para complementar a avaliação</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3);margin-bottom:4px;">As indicações devem considerar:</div>
+        <div class="card" style="padding:18px 20px;">
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3);margin-bottom:10px;display:flex;align-items:center;gap:8px;"><span style="width:14px;height:1px;background:#3b82f6;display:inline-block;"></span>Performance</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+            <span class="tag" style="border-color:rgba(59,130,246,.3);color:#3b82f6;background:rgba(59,130,246,.08);">Performance demonstrada</span>
+            <span class="tag" style="border-color:rgba(59,130,246,.3);color:#3b82f6;background:rgba(59,130,246,.08);">Impacto para o negócio</span>
+            <span class="tag" style="border-color:rgba(59,130,246,.3);color:#3b82f6;background:rgba(59,130,246,.08);">Trajetória no período</span>
+          </div>
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3);margin-bottom:10px;display:flex;align-items:center;gap:8px;"><span style="width:14px;height:1px;background:var(--brand);display:inline-block;"></span>Comportamental</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <span class="tag">Aderência aos valores</span>
+            <span class="tag">Maturidade para o cargo e senioridade</span>
+            <span class="tag">Potencial de crescimento</span>
+          </div>
+        </div>
+        <div class="card" style="padding:16px 18px;background:var(--brand-dim);border-color:var(--border-brand);">
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);margin-bottom:8px;">Evidências são essenciais</div>
+          <p style="font-size:13px;color:rgba(242,242,242,.8);line-height:1.7;">As decisões devem ser sustentadas por exemplos observáveis e pela trajetória construída ao longo do período avaliado.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6 INDICAÇÕES -->
+<div class="slide" data-index="6">
+  <div class="inner" style="max-width:1000px;">
+    <div class="sh r" style="margin-bottom:20px;">
+      <div class="sh-ow"><div class="sh-line"></div><div class="sh-lbl">Indicações</div></div>
+      <h2>Possíveis<br><em>Indicações</em></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:11px;" class="r d2">
+      <div class="rec-card c1" style="min-height:0;padding:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;box-shadow:0 0 8px rgba(239,68,68,.5);"></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ef4444;">01</div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:#ef4444;margin-bottom:8px;line-height:1.1;">Desligamento</div>
+        <div style="font-size:12px;color:var(--fg3);line-height:1.6;">Apesar dos feedbacks recorrentes e das ações de suporte, os resultados esperados não foram alcançados.</div>
+      </div>
+      <div class="rec-card c2" style="min-height:0;padding:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:#f97316;flex-shrink:0;box-shadow:0 0 8px rgba(249,115,22,.5);"></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#f97316;">02</div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:#f97316;margin-bottom:8px;line-height:1.1;">Plano de Melhoria</div>
+        <div style="font-size:12px;color:var(--fg3);line-height:1.6;">Desempenho abaixo do esperado. Será estruturado um plano com foco na evolução da performance.</div>
+      </div>
+      <div class="rec-card c3" style="min-height:0;padding:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--fg3);flex-shrink:0;"></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fg2);">03</div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:var(--fg2);margin-bottom:8px;line-height:1.1;">Mesmo Cargo</div>
+        <div style="font-size:12px;color:var(--fg3);line-height:1.6;">A pessoa atende às expectativas da posição atual e seguirá seu processo de desenvolvimento.</div>
+      </div>
+      <div class="rec-card c4" style="min-height:0;padding:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:#3b82f6;flex-shrink:0;box-shadow:0 0 8px rgba(59,130,246,.5);"></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#3b82f6;">04</div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:#3b82f6;margin-bottom:8px;line-height:1.1;">Curso</div>
+        <div style="font-size:12px;color:var(--fg3);line-height:1.6;">Boa performance e potencial. Poderá ser indicada para curso custeado pelo Distrito.</div>
+      </div>
+      <div class="rec-card c5" style="min-height:0;padding:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--brand);flex-shrink:0;box-shadow:0 0 8px rgba(208,9,95,.6);"></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);">05</div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:var(--brand);margin-bottom:8px;line-height:1.1;">Mérito</div>
+        <div style="font-size:12px;color:var(--fg3);line-height:1.6;">Desempenho diferenciado com alta consistência. Poderá receber ajuste salarial como reconhecimento.</div>
+      </div>
+      <div class="rec-card c6" style="min-height:0;padding:20px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;box-shadow:0 0 8px rgba(34,197,94,.5);"></div>
+          <div style="font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#22c55e;">06</div>
+        </div>
+        <div style="font-size:17px;font-weight:700;color:#22c55e;margin-bottom:8px;line-height:1.1;">Promoção</div>
+        <div style="font-size:12px;color:var(--fg3);line-height:1.6;">Resultados e maturidade compatíveis com um próximo nível. Capacidade de assumir responsabilidades mais complexas.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 7 PLATAFORMA -->
+<div class="slide" data-index="7">
+  <div class="inner" style="max-width:1020px;">
+    <div style="display:grid;grid-template-columns:420px 1fr;gap:60px;align-items:center;">
+      <div>
+        <div class="sh r">
+          <div class="sh-ow"><div class="sh-line"></div><div class="sh-lbl">Plataforma</div></div>
+          <h2 style="font-size:clamp(30px,3.2vw,46px);">Nova plataforma de<br><em>Gestão de Pessoas</em></h2>
+        </div>
+        <p class="r d2" style="font-size:13.5px;color:var(--fg2);line-height:1.75;">Este ciclo marca a implementação da nova plataforma de Gestão de Pessoas do Distrito. A ferramenta passará a centralizar os principais processos relacionados à jornada das pessoas colaboradoras.</p>
+        <p class="r d3" style="font-size:13.5px;color:var(--fg2);line-height:1.75;margin-top:11px;">Durante as sessões de calibração, realizaremos a <strong style="color:var(--brand);">apresentação da plataforma</strong> e compartilharemos as orientações para utilização ao longo do ciclo.</p>
+        <div class="r d4" style="margin-top:18px;display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);">
+          <div class="pulse" style="flex-shrink:0;"></div>
+          <p style="font-size:12px;color:var(--fg3);line-height:1.5;">Apresentação da plataforma durante as próprias sessões de calibração, com orientações práticas para uso imediato.</p>
+        </div>
+      </div>
+      <div class="r d2" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:9.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--fg3);margin-bottom:4px;">Funcionalidades centralizadas</div>
+        <div class="card" style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:12px;"><div class="ic" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div><div style="font-size:13px;font-weight:700;color:var(--fg1);">Avaliação de desempenho</div><div style="font-size:11px;color:var(--fg3);margin-top:1px;">Ciclos estruturados e rastreáveis.</div></div></div></div>
+        <div class="card" style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:12px;"><div class="ic" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><div style="font-size:13px;font-weight:700;color:var(--fg1);">Feedbacks</div><div style="font-size:11px;color:var(--fg3);margin-top:1px;">Registro contínuo e contextualizado.</div></div></div></div>
+        <div class="card" style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:12px;"><div class="ic" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><div style="font-size:13px;font-weight:700;color:var(--fg1);">Planos de Desenvolvimento Individual</div><div style="font-size:11px;color:var(--fg3);margin-top:1px;">PDIs acompanhados pela liderança.</div></div></div></div>
+        <div class="card" style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:12px;"><div class="ic" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><div><div style="font-size:13px;font-weight:700;color:var(--fg1);">Histórico de evolução</div><div style="font-size:11px;color:var(--fg3);margin-top:1px;">Trajetória completa de cada Distriter.</div></div></div></div>
+        <div class="card" style="padding:14px 16px;"><div style="display:flex;align-items:center;gap:12px;"><div class="ic" style="width:32px;height:32px;border-radius:8px;flex-shrink:0;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><div style="font-size:13px;font-weight:700;color:var(--fg1);">Registro das indicações</div><div style="font-size:11px;color:var(--fg3);margin-top:1px;">Decisões documentadas e acompanhamento das ações.</div></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 8 PREPARAÇÃO -->
+<div class="slide" data-index="8">
+  <div class="inner" style="max-width:980px;">
+    <div class="sh r">
+      <div class="sh-ow"><div class="sh-line"></div><div class="sh-lbl">Preparação</div></div>
+      <h2>Preparação das<br><em>lideranças</em></h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;" class="r d2">
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3);margin-bottom:4px;">Antes da reunião, cada líder deverá:</div>
+        <div class="chk chk-seq"><div class="chk-icon chk-pending"><svg class="chk-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Revisar a performance de todas as pessoas do time</div></div>
+        <div class="chk chk-seq"><div class="chk-icon chk-pending"><svg class="chk-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Definir uma indicação preliminar para cada caso</div></div>
+        <div class="chk chk-seq"><div class="chk-icon chk-pending"><svg class="chk-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Registrar os principais motivos que sustentam a indicação</div></div>
+        <div class="chk chk-seq"><div class="chk-icon chk-pending"><svg class="chk-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Reunir evidências e exemplos concretos de desempenho</div></div>
+        <div class="chk chk-seq"><div class="chk-icon chk-pending"><svg class="chk-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Indicar até 3 pares para complementar a análise</div></div>
+        <div class="chk chk-seq"><div class="chk-icon chk-pending"><svg class="chk-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Revisar expectativas de cargo e senioridade</div></div>
+        <div class="chk chk-seq"><div class="chk-icon chk-pending"><svg class="chk-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="chk-t">Estar preparado para discutir os casos durante a sessão</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:11px;">
+        <div style="font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3);margin-bottom:2px;">Resultado esperado</div>
+        <div class="card" style="padding:22px 20px;border-color:var(--border-brand);">
+          <div style="display:flex;align-items:center;gap:11px;margin-bottom:14px;">
+            <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+            <div style="font-size:14px;font-weight:700;color:var(--fg1);">Visão alinhada da organização</div>
+          </div>
+          <p style="font-size:13px;color:var(--fg2);line-height:1.75;">Ao final deste processo, teremos uma visão mais consistente sobre a performance da organização, permitindo que o ciclo de Avaliação de Desempenho seja conduzido com maior <strong style="color:var(--brand);">consistência, transparência e qualidade</strong> nas decisões sobre desenvolvimento, reconhecimento e carreira dos Distriters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 9 AGENDA -->
+<div class="slide" data-index="9">
+  <div class="inner" style="max-width:1020px;">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:24px;" class="r">
+      <div>
+        <div class="sh-ow" style="margin-bottom:10px;"><div class="sh-line"></div><div class="sh-lbl">Agenda</div></div>
+        <h2 style="font-size:clamp(28px,3vw,42px);font-weight:700;letter-spacing:-.025em;color:var(--fg1);">Agenda das <span style="color:var(--brand);">Calibrações</span></h2>
+      </div>
+    </div>
+    <div class="r d2" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <!-- DIA 29 -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;">
+        <div style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(208,9,95,.06);">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 8px rgba(208,9,95,.6);flex-shrink:0;"></div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brand);">29 de junho</span>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+          <div class="ag-row" id="tl0"><span class="ag-time" id="td0">10h00</span><span class="ag-label" id="tl0l">Tecnologia — Allan Jhonny <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Ronaldo Takahashi)</em></span></div>
+          <div class="ag-row" id="tl1"><span class="ag-time" id="td1">10h30</span><span class="ag-label" id="tl1l">Factory — Diego Duque</span></div>
+          <div class="ag-row" id="tl2"><span class="ag-time" id="td2">11h00</span><span class="ag-label" id="tl2l">Factory — Breno Funicheli <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Diego Duque)</em></span></div>
+          <div class="ag-row" id="tl3"><span class="ag-time" id="td3">15h00</span><span class="ag-label" id="tl3l">Estratégia — Giulia Laseri <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Vitor Sousa)</em></span></div>
+          <div class="ag-row" style="border-bottom:none;" id="tl4"><span class="ag-time" id="td4">16h00</span><span class="ag-label" id="tl4l">Marketing — Letícia Perez</span></div>
+        </div>
+      </div>
+      <!-- DIA 30 -->
+      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;">
+        <div style="padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(208,9,95,.06);">
+          <div style="width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 8px rgba(208,9,95,.6);flex-shrink:0;"></div>
+          <span style="font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brand);">30 de junho</span>
+        </div>
+        <div style="display:flex;flex-direction:column;">
+          <div class="ag-row" id="tl5"><span class="ag-time" id="td5">10h00</span><span class="ag-label" id="tl5l">Financeiro — Felipe Ribeiro</span></div>
+          <div class="ag-row" id="tl6"><span class="ag-time" id="td6">10h30</span><span class="ag-label" id="tl6l">Factory — Pedro Martins</span></div>
+          <div class="ag-row" id="tl7"><span class="ag-time" id="td7">11h00</span><span class="ag-label" id="tl7l">CX OPS — Camila Melo <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Vitor Sousa)</em></span></div>
+          <div class="ag-row" id="tl8"><span class="ag-time" id="td8">11h30</span><span class="ag-label" id="tl8l">Educação — Victor Harano <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Vitor Sousa)</em></span></div>
+          <div class="ag-row" id="tl9"><span class="ag-time" id="td9">14h00</span><span class="ag-label" id="tl9l">Estratégia — Marcela Botteri <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Vitor Sousa)</em></span></div>
+          <div class="ag-row" id="tl10"><span class="ag-time" id="td10">14h30</span><span class="ag-label" id="tl10l">Ecossistema — Mariana Raso <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Vitor Sousa)</em></span></div>
+          <div class="ag-row" id="tl11"><span class="ag-time" id="td11">15h00</span><span class="ag-label" id="tl11l">Tecnologia — Ronaldo Takahashi</span></div>
+          <div class="ag-row" style="border-bottom:none;" id="tl12"><span class="ag-time" id="td12">17h00</span><span class="ag-label" id="tl12l">Research — Leonardo de Bona <em style="font-style:normal;font-size:11px;color:var(--fg3);">(Participação: Vitor Sousa)</em></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 10 ENCERRAMENTO -->
+<div class="slide" data-index="10">
+  <div class="dring" style="width:560px;height:560px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+  <div class="dring" style="width:320px;height:320px;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+  <div class="inner" style="display:flex;flex-direction:column;align-items:center;text-align:center;">
+    <div class="badge r d1"><div class="pulse"></div>Calibração de Performance · 1º Semestre 2026</div>
+    <div class="r d2" style="width:1px;height:68px;background:linear-gradient(var(--brand),transparent);margin:16px auto;"></div>
+    <h1 class="r d3" style="font-size:clamp(58px,8.5vw,116px);font-weight:700;letter-spacing:-.033em;line-height:.93;color:var(--fg1);">Boas<br>Calibrações</h1>
+    <div class="r d4" style="margin-top:22px;font-size:16px;color:var(--fg3);font-weight:400;letter-spacing:.02em;">Time de Gente &amp; Gestão</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const curEl=document.getElementById('cur'),ringEl=document.getElementById('cur-ring');
+let mx=-400,my=-400,rx=-400,ry=-400,mIn=false;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;curEl.style.left=mx+'px';curEl.style.top=my+'px';if(!mIn){mIn=true;rx=mx;ry=my;document.body.classList.add('m-on');}});
+(function raf(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ringEl.style.left=rx+'px';ringEl.style.top=ry+'px';requestAnimationFrame(raf);})();
+document.querySelectorAll('button,.nd,.card,.tl-row,.hl,.chk,.idx-item,.rec-card').forEach(el=>{el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));});
+
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+function rsCv(){cv.width=window.innerWidth;cv.height=window.innerHeight;}rsCv();window.addEventListener('resize',rsCv);
+const pts=Array.from({length:38},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,r:Math.random()*.9+.3,o:Math.random()*.35+.18}));
+(function dp(){ctx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>cv.width)p.vx*=-1;if(p.y<0||p.y>cv.height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(208,9,95,'+p.o*.5+')';ctx.fill();});for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<80){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle='rgba(208,9,95,'+(0.03*(1-d/80))+')';ctx.lineWidth=.35;ctx.stroke();}}requestAnimationFrame(dp);})();
+
+const coverTags=document.querySelectorAll('#cover-tags .tag');
+let glowIdx=0,glowTimer=null;
+function startGlow(){coverTags.forEach(t=>t.classList.remove('glow'));coverTags[glowIdx].classList.add('glow');glowIdx=(glowIdx+1)%coverTags.length;glowTimer=setTimeout(startGlow,1400);}
+function stopGlow(){clearTimeout(glowTimer);coverTags.forEach(t=>t.classList.remove('glow'));}
+
+const TL_N=13;let tlIdx=0,tlTimer=null;
+function litTl(i){
+  for(let k=0;k<TL_N;k++){
+    const row=document.getElementById('tl'+k);
+    if(row)row.classList.toggle('lit',k===i);
+  }
+}
+function startTl(){litTl(tlIdx);tlIdx=(tlIdx+1)%TL_N;tlTimer=setTimeout(startTl,1600);}
+function stopTl(){clearTimeout(tlTimer);for(let k=0;k<TL_N;k++){const row=document.getElementById('tl'+k);if(row)row.classList.remove('lit');}}
+
+// Checklist sequential animation — phase 1: box appears, phase 2: tick
+let chkTimer=null;
+function startChk(){
+  const items=document.querySelectorAll('.chk-seq');
+  // reset all
+  items.forEach(el=>{
+    el.classList.remove('shown');
+    el.style.opacity='0';el.style.transform='translateX(-10px)';
+    const ico=el.querySelector('.chk-icon');
+    if(ico){ico.classList.remove('chk-done');ico.classList.add('chk-pending');}
+  });
+  let idx=0;
+  function revealNext(){
+    if(idx>=items.length)return;
+    const el=items[idx];
+    // Phase 1: show item with empty box
+    el.classList.add('shown');
+    el.style.opacity='1';el.style.transform='none';
+    // Phase 2: tick after short delay
+    chkTimer=setTimeout(()=>{
+      const ico=el.querySelector('.chk-icon');
+      if(ico){ico.classList.remove('chk-pending');ico.classList.add('chk-done');}
+      idx++;
+      chkTimer=setTimeout(revealNext,480);
+    },320);
+  }
+  chkTimer=setTimeout(revealNext,500);
+}
+function stopChk(){
+  clearTimeout(chkTimer);
+  document.querySelectorAll('.chk-seq').forEach(el=>{
+    el.classList.remove('shown');
+    el.style.opacity='0';el.style.transform='translateX(-10px)';
+    const ico=el.querySelector('.chk-icon');
+    if(ico){ico.classList.remove('chk-done');ico.classList.add('chk-pending');}
+  });
+}
+
+const slides=document.querySelectorAll('.slide');
+const N=slides.length;
+const snavEl=document.getElementById('snav');
+for(let i=0;i<N;i++){const d=document.createElement('div');d.className='nd'+(i===0?' on':'');d.dataset.slide=i;snavEl.appendChild(d);}
+const sct=document.getElementById('sct');
+const btnUp=document.getElementById('nav-up');
+const btnDn=document.getElementById('nav-dn');
+const prog=document.getElementById('prog');
+let cur=0;let busy=false;
+sct.textContent='01/'+String(N).padStart(2,'0');
+
+function goTo(n){
+  if(busy||n===cur||n<0||n>=N)return;
+  busy=true;
+  if(cur===0)stopGlow();
+  if(cur===8)stopTl();
+  if(cur===7)stopChk();
+  slides[cur].classList.remove('active');
+  slides[cur].classList.add('out');
+  const prev=cur;cur=n;
+  setTimeout(()=>slides[prev].classList.remove('out'),280);
+  slides[cur].classList.add('active');
+  document.querySelectorAll('.nd').forEach((d,i)=>d.classList.toggle('on',i===cur));
+  sct.textContent=String(cur+1).padStart(2,'0')+'/'+String(N).padStart(2,'0');
+  btnUp.disabled=cur===0;btnDn.disabled=cur===N-1;
+  prog.style.width=((cur/(N-1))*100)+'%';
+  revealSlide(slides[cur]);
+  if(cur===0)setTimeout(startGlow,800);
+  if(cur===8)setTimeout(startTl,600);
+  if(cur===7)setTimeout(startChk,700);
+  setTimeout(()=>busy=false,500);
+}
+
+function revealSlide(s){
+  s.querySelectorAll('.r').forEach(el=>el.classList.remove('in'));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>s.querySelectorAll('.r').forEach(el=>el.classList.add('in'))));
+}
+
+document.querySelectorAll('.nd').forEach(d=>d.addEventListener('click',()=>goTo(+d.dataset.slide)));
+btnUp.addEventListener('click',()=>goTo(cur-1));
+btnDn.addEventListener('click',()=>goTo(cur+1));
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowRight')goTo(cur+1);
+  if(e.key==='ArrowUp'||e.key==='ArrowLeft')goTo(cur-1);
+});
+
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+document.addEventListener('touchend',e=>{const d=tx-e.changedTouches[0].clientX;if(Math.abs(d)>50){d>0?goTo(cur+1):goTo(cur-1);}});
+
+let wLock=false;
+document.addEventListener('wheel',e=>{
+  if(wLock||busy)return;wLock=true;setTimeout(()=>wLock=false,700);
+  e.deltaY>0?goTo(cur+1):goTo(cur-1);
+},{passive:true});
+
+const kbh=document.getElementById('kbh');
+setTimeout(()=>kbh.classList.add('vis'),1500);
+setTimeout(()=>kbh.classList.remove('vis'),5500);
+
+revealSlide(slides[0]);
+setTimeout(startGlow,1000);
+</script>
+</body>
+</html>
